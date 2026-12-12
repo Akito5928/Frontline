@@ -1,0 +1,11 @@
+{
+  "key.categories.frontline": "FrontLine",
+  "key.frontline.open_test": "Open FL Test Screen",
+  "entity.frontline.test_bot": "FL Test Bot",
+  "screen.frontline.test.title": "FRONTLINE - OPERATION ZERO -",
+  "screen.frontline.test.subtitle": "Phase 0 technical proof",
+  "screen.frontline.test.ping": "Send test packet",
+  "screen.frontline.test.close": "Close",
+  "screen.frontline.test.result": "Last ping: %s",
+  "hud.frontline.test": "FL HUD TEST | Ping: %s"
+}

@@ -1,0 +1,11 @@
+{
+  "key.categories.frontline": "FrontLine",
+  "key.frontline.open_test": "FLテスト画面を開く",
+  "entity.frontline.test_bot": "FLテストBOT",
+  "screen.frontline.test.title": "FRONTLINE - OPERATION ZERO -",
+  "screen.frontline.test.subtitle": "Phase 0 技術検証",
+  "screen.frontline.test.ping": "テストパケットを送信",
+  "screen.frontline.test.close": "閉じる",
+  "screen.frontline.test.result": "最後のPing: %s",
+  "hud.frontline.test": "FL HUDテスト | Ping: %s"
+}
