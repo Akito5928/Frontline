@@ -1,6 +1,7 @@
 package com.frontline.client;
 
 import com.frontline.FrontLineMod;
+import com.frontline.client.screen.DeployScreen;
 import com.frontline.client.screen.TestScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
@@ -21,6 +22,11 @@ public final class ClientForgeEvents {
         while (ClientModEvents.OPEN_TEST.consumeClick()) {
             if (mc.player != null && mc.screen == null) {
                 mc.setScreen(new TestScreen());
+            }
+        }
+        while (ClientModEvents.OPEN_DEPLOY.consumeClick()) {
+            if (mc.player != null && mc.screen == null) {
+                mc.setScreen(new DeployScreen());
             }
         }
     }

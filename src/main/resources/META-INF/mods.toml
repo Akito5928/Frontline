@@ -26,10 +26,10 @@ A modern military FPS experience built on Minecraft Forge. Uses TACZ as the weap
     ordering="NONE"
     side="BOTH"
 
-# Phase 0: kept optional until the TACZ mod id and load behaviour are verified by CI.
+# TACZ is the weapon system (mod id verified by CI in Phase 0).
 [[dependencies.${mod_id}]]
     modId="tacz"
-    mandatory=false
+    mandatory=true
     versionRange="[0,)"
     ordering="AFTER"
     side="BOTH"

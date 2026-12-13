@@ -1,6 +1,8 @@
 package com.frontline.event;
 
 import com.frontline.FrontLineMod;
+import com.frontline.loadout.ClassRegistry;
+import com.frontline.weapon.Weapons;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
@@ -14,6 +16,14 @@ public final class ServerEvents {
     public static void onServerStarted(ServerStartedEvent event) {
         boolean taczLoaded = ModList.get().isLoaded("tacz");
         FrontLineMod.LOGGER.info("FL_TACZ_LOADED={}", taczLoaded);
+        if (taczLoaded) {
+            // Verifies in CI that the weapon ids in classes.json exist in TACZ.
+            try {
+                ClassRegistry.load(Weapons.get());
+            } catch (Throwable t) {
+                FrontLineMod.LOGGER.error("FL class/weapon verification failed", t);
+            }
+        }
         FrontLineMod.LOGGER.info("FL_SERVER_STARTED_OK");
 
         // CI hook: stop the dedicated server right after a successful startup.

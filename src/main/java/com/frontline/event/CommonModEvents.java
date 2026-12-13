@@ -1,6 +1,7 @@
 package com.frontline.event;
 
 import com.frontline.FrontLineMod;
+import com.frontline.entity.FLBotEntity;
 import com.frontline.registry.ModEntities;
 import net.minecraft.world.entity.Mob;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
@@ -14,5 +15,6 @@ public final class CommonModEvents {
     @SubscribeEvent
     public static void onAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.TEST_BOT.get(), Mob.createMobAttributes().build());
+        event.put(ModEntities.BOT.get(), FLBotEntity.createAttributes().build());
     }
 }

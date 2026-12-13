@@ -1,0 +1,81 @@
+package com.frontline.loadout;
+
+import com.frontline.FrontLineMod;
+import com.frontline.weapon.WeaponAdapter;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.minecraft.resources.ResourceLocation;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Loads classes from /frontline/classes.json and drops any weapon id TACZ does not actually know,
+ * so an unverified weapon id can never end up in a loadout.
+ */
+public final class ClassRegistry {
+    private static List<ClassDefinition> classes = List.of();
+
+    private ClassRegistry() {}
+
+    public static List<ClassDefinition> all() {
+        return classes;
+    }
+
+    public static ClassDefinition get(String id) {
+        for (ClassDefinition c : classes) {
+            if (c.id().equals(id)) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    public static void load(WeaponAdapter adapter) {
+        List<ClassDefinition> loaded = new ArrayList<>();
+        try (InputStream in = ClassRegistry.class.getResourceAsStream("/frontline/classes.json")) {
+            if (in == null) {
+                FrontLineMod.LOGGER.error("frontline/classes.json not found");
+                return;
+            }
+            JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            for (JsonElement el : root.getAsJsonArray("classes")) {
+                JsonObject o = el.getAsJsonObject();
+                String id = o.get("id").getAsString();
+                List<String> primaries = new ArrayList<>();
+                JsonArray arr = o.getAsJsonArray("primaries");
+                for (JsonElement p : arr) {
+                    String wid = p.getAsString();
+                    ResourceLocation rl = ResourceLocation.tryParse(wid);
+                    if (rl != null && adapter.validateWeapon(rl)) {
+                        primaries.add(wid);
+                    } else {
+                        FrontLineMod.LOGGER.warn("Class '{}': weapon '{}' not found in TACZ, skipped", id, wid);
+                    }
+                }
+                String secondary = o.has("secondary") ? o.get("secondary").getAsString() : null;
+                if (secondary != null) {
+                    ResourceLocation rl = ResourceLocation.tryParse(secondary);
+                    if (rl == null || !adapter.validateWeapon(rl)) {
+                        FrontLineMod.LOGGER.warn("Class '{}': secondary '{}' not found in TACZ, skipped", id, secondary);
+                        secondary = null;
+                    }
+                }
+                if (primaries.isEmpty()) {
+                    FrontLineMod.LOGGER.error("Class '{}' has no valid primary weapon and is disabled", id);
+                    continue;
+                }
+                loaded.add(new ClassDefinition(id, List.copyOf(primaries), secondary));
+            }
+        } catch (Exception e) {
+            FrontLineMod.LOGGER.error("Failed to load classes.json", e);
+        }
+        classes = List.copyOf(loaded);
+        FrontLineMod.LOGGER.info("FL_CLASSES_LOADED={}", classes.size());
+    }
+}

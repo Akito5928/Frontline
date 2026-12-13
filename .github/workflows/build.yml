@@ -32,6 +32,8 @@ jobs:
           grep -q "FL_SERVER_STARTED_OK" server.log
           echo "--- TACZ load status ---"
           grep "FL_TACZ_LOADED" server.log
+          echo "--- class / weapon verification (informational) ---"
+          grep -E "FL_CLASSES_LOADED|not found in TACZ|no valid primary|verification failed" server.log || true
 
       - name: Upload mod jar
         uses: actions/upload-artifact@v4

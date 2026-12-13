@@ -1,0 +1,50 @@
+package com.frontline.network;
+
+import com.frontline.client.ClientPacketHandler;
+import com.frontline.loadout.ClassDefinition;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+
+/** Server -> client: the classes and primary weapons the menu may offer (validated again on the server). */
+public record OptionsPacket(List<ClassDefinition> classes) {
+
+    public static void encode(OptionsPacket p, FriendlyByteBuf b) {
+        b.writeVarInt(p.classes.size());
+        for (ClassDefinition c : p.classes) {
+            b.writeUtf(c.id());
+            b.writeVarInt(c.primaries().size());
+            for (String w : c.primaries()) {
+                b.writeUtf(w);
+            }
+            b.writeUtf(c.secondary() == null ? "" : c.secondary());
+        }
+    }
+
+    public static OptionsPacket decode(FriendlyByteBuf b) {
+        int n = b.readVarInt();
+        List<ClassDefinition> list = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            String id = b.readUtf();
+            int m = b.readVarInt();
+            List<String> primaries = new ArrayList<>();
+            for (int j = 0; j < m; j++) {
+                primaries.add(b.readUtf());
+            }
+            String sec = b.readUtf();
+            list.add(new ClassDefinition(id, primaries, sec.isEmpty() ? null : sec));
+        }
+        return new OptionsPacket(list);
+    }
+
+    public static void handle(OptionsPacket p, Supplier<NetworkEvent.Context> ctx) {
+        NetworkEvent.Context c = ctx.get();
+        c.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientPacketHandler.handleOptions(p)));
+        c.setPacketHandled(true);
+    }
+}

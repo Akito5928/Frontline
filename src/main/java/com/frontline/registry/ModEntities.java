@@ -1,6 +1,7 @@
 package com.frontline.registry;
 
 import com.frontline.FrontLineMod;
+import com.frontline.entity.FLBotEntity;
 import com.frontline.entity.TestBotEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
@@ -18,6 +19,12 @@ public final class ModEntities {
                     .sized(0.6F, 1.8F)
                     .clientTrackingRange(8)
                     .build(new ResourceLocation(FrontLineMod.MOD_ID, "test_bot").toString()));
+
+    public static final RegistryObject<EntityType<FLBotEntity>> BOT = ENTITY_TYPES.register("bot",
+            () -> EntityType.Builder.of(FLBotEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F)
+                    .clientTrackingRange(10)
+                    .build(new ResourceLocation(FrontLineMod.MOD_ID, "bot").toString()));
 
     private ModEntities() {}
 }
