@@ -19,13 +19,12 @@ public class BotCombatGoal extends Goal {
     private static final double SIGHT_RANGE = 48.0D;
 
     private final FLBotEntity bot;
-    private final BotProfile profile = BotProfile.normal();
 
     private LivingEntity target;
     private int perceptionCd;
     private int navigationCd;
     private int reactionLeft;
-    private int burstLeft = profile.burstShots();
+    private int burstLeft = 5;
     private int pauseLeft;
     private int reloadLeft;
 
@@ -50,6 +49,7 @@ public class BotCombatGoal extends Goal {
         if (game == null || !game.isCombatActive()) {
             return;
         }
+        BotProfile profile = bot.profile();
 
         // Perception (slow cadence)
         if (--perceptionCd <= 0) {

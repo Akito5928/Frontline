@@ -7,8 +7,10 @@ import com.frontline.team.Team;
 import com.frontline.weapon.Weapons;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -18,9 +20,13 @@ public final class FLCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("fl")
                 .then(Commands.literal("start")
-                        .executes(ctx -> start(ctx.getSource(), 4))
+                        .executes(ctx -> start(ctx.getSource(), 4, "normal"))
                         .then(Commands.argument("teamSize", IntegerArgumentType.integer(2, 8))
-                                .executes(ctx -> start(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "teamSize")))))
+                                .executes(ctx -> start(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "teamSize"), "normal"))
+                                .then(Commands.argument("difficulty", StringArgumentType.word())
+                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[]{"easy", "normal", "hard"}, b))
+                                        .executes(ctx -> start(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "teamSize"),
+                                                StringArgumentType.getString(ctx, "difficulty"))))))
                 .then(Commands.literal("stop").executes(ctx -> {
                     FrontlineGame.shutdown();
                     ctx.getSource().sendSuccess(() -> Component.literal("[FL] Match stopped."), false);
@@ -33,7 +39,7 @@ public final class FLCommands {
                 })));
     }
 
-    private static int start(CommandSourceStack source, int teamSize) {
+    private static int start(CommandSourceStack source, int teamSize, String difficulty) {
         ServerPlayer player;
         try {
             player = source.getPlayerOrException();
@@ -51,7 +57,7 @@ public final class FLCommands {
             source.sendFailure(Component.literal("[FL] No valid class/weapon found in TACZ."));
             return 0;
         }
-        String error = FrontlineGame.start(player, Team.ATTACKERS, cls.id(), cls.primaries().get(0), teamSize);
+        String error = FrontlineGame.start(player, Team.ATTACKERS, cls.id(), cls.primaries().get(0), teamSize, difficulty);
         if (error != null) {
             source.sendFailure(Component.literal("[FL] " + error));
             return 0;

@@ -1,6 +1,7 @@
 package com.frontline.game;
 
 import com.frontline.FrontLineMod;
+import com.frontline.bot.BotProfile;
 import com.frontline.entity.FLBotEntity;
 import com.frontline.loadout.ClassDefinition;
 import com.frontline.loadout.ClassRegistry;
@@ -58,6 +59,15 @@ public final class FrontlineGame {
 
     /** Returns null on success, otherwise an error message for the player. */
     public static String start(ServerPlayer starter, Team team, String classId, String primaryId, int teamSize) {
+        return start(starter, team, classId, primaryId, teamSize, "normal");
+    }
+
+    public static String start(ServerPlayer starter, Team team, String classId, String primaryId, int teamSize,
+                               String difficulty) {
+        BotProfile profile = BotProfile.byName(difficulty);
+        if (profile == null) {
+            return "Unknown difficulty (use easy, normal or hard): " + difficulty;
+        }
         if (instance != null) {
             return "A match is already running.";
         }
@@ -75,7 +85,7 @@ public final class FrontlineGame {
         if (!LoadoutValidator.isValid(cls, primaryId)) {
             return "Weapon not allowed for this class: " + primaryId;
         }
-        instance = new FrontlineGame(starter, team, classId, primaryId, teamSize);
+        instance = new FrontlineGame(starter, team, classId, primaryId, teamSize, profile);
         return null;
     }
 
@@ -114,11 +124,14 @@ public final class FrontlineGame {
     private final List<Slot> slots = new ArrayList<>();
     private final Map<UUID, Slot> byEntity = new HashMap<>();
     private final boolean friendlyFire = false;
+    private final BotProfile profile;
     private int phaseTicks = BRIEFING_TICKS;
     private boolean finishedHandled;
     private int tickCounter;
 
-    private FrontlineGame(ServerPlayer starter, Team team, String classId, String primaryId, int teamSize) {
+    private FrontlineGame(ServerPlayer starter, Team team, String classId, String primaryId, int teamSize,
+                           BotProfile profile) {
+        this.profile = profile;
         this.server = starter.getServer();
         this.level = starter.serverLevel();
         this.layout = new ArenaLayout(starter.blockPosition().getX(), starter.blockPosition().getY(),
@@ -426,6 +439,7 @@ public final class FrontlineGame {
         Vec3 p = pickSpawn(s.team);
         bot.moveTo(p.x, p.y, p.z, layout.spawnYaw(s.team), 0.0F);
         bot.setTeam(s.team);
+        bot.setProfile(profile);
         level.addFreshEntity(bot);
         ResourceLocation id = ResourceLocation.tryParse(s.primaryId);
         if (id != null) {
@@ -449,6 +463,13 @@ public final class FrontlineGame {
             }
         }
         double baseX = layout.spawnCenterX(team);
+        if (team == Team.ATTACKERS) {
+            CapturePoint active = match.activeObjective();
+            int captured = active == null ? match.objectives().size() : match.objectives().indexOf(active);
+            if (captured > 0) {
+                baseX = layout.forwardSpawnX(captured);   // forward spawn at the last captured objective
+            }
+        }
         double baseZ = layout.centerZ();
         Vec3 fallback = new Vec3(baseX, layout.standY(), baseZ);
         for (int i = 0; i < 16; i++) {

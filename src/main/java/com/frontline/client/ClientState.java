@@ -18,6 +18,8 @@ public final class ClientState {
     public static int classIdx = 0;
     public static int primaryIdx = 0;
     public static int sizeIdx = 0;
+    public static int difficultyIdx = 0;   // 0 = easy (default), 1 = normal, 2 = hard
+    public static final String[] DIFFICULTIES = {"easy", "normal", "hard"};
     public static final int[] SIZES = {4, 6, 8};
 
     private ClientState() {}

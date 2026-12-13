@@ -10,17 +10,20 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.function.Supplier;
 
 /** Client -> server REQUEST to deploy. The server validates everything; the client decides nothing. */
-public record StartRequestPacket(byte team, String classId, String primaryId, byte teamSize) {
+public record StartRequestPacket(byte team, String classId, String primaryId, byte teamSize, byte difficulty) {
+    private static final String[] DIFFICULTIES = {"easy", "normal", "hard"};
+
 
     public static void encode(StartRequestPacket p, FriendlyByteBuf b) {
         b.writeByte(p.team);
         b.writeUtf(p.classId, 32);
         b.writeUtf(p.primaryId, 64);
         b.writeByte(p.teamSize);
+        b.writeByte(p.difficulty);
     }
 
     public static StartRequestPacket decode(FriendlyByteBuf b) {
-        return new StartRequestPacket(b.readByte(), b.readUtf(32), b.readUtf(64), b.readByte());
+        return new StartRequestPacket(b.readByte(), b.readUtf(32), b.readUtf(64), b.readByte(), b.readByte());
     }
 
     public static void handle(StartRequestPacket p, Supplier<NetworkEvent.Context> ctx) {
@@ -33,7 +36,11 @@ public record StartRequestPacket(byte team, String classId, String primaryId, by
             if (p.team < 0 || p.team >= Team.values().length) {
                 return;
             }
-            String error = FrontlineGame.start(sender, Team.values()[p.team], p.classId, p.primaryId, p.teamSize);
+            if (p.difficulty < 0 || p.difficulty >= DIFFICULTIES.length) {
+                return;
+            }
+            String error = FrontlineGame.start(sender, Team.values()[p.team], p.classId, p.primaryId, p.teamSize,
+                    DIFFICULTIES[p.difficulty]);
             if (error != null) {
                 sender.sendSystemMessage(Component.literal("[FL] " + error));
             }

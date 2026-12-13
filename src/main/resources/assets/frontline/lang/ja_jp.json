@@ -32,5 +32,9 @@
   "screen.frontline.results.reason.time_expired": "時間切れ",
   "screen.frontline.results.kills": "キル: %s",
   "screen.frontline.results.deaths": "デス: %s",
-  "screen.frontline.results.back": "戻る"
+  "screen.frontline.results.back": "戻る",
+  "screen.frontline.deploy.difficulty": "BOTの強さ: %s",
+  "difficulty.frontline.easy": "やさしい",
+  "difficulty.frontline.normal": "ふつう",
+  "difficulty.frontline.hard": "つよい"
 }

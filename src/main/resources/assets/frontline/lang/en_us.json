@@ -32,5 +32,9 @@
   "screen.frontline.results.reason.time_expired": "Time expired",
   "screen.frontline.results.kills": "Kills: %s",
   "screen.frontline.results.deaths": "Deaths: %s",
-  "screen.frontline.results.back": "Return"
+  "screen.frontline.results.back": "Return",
+  "screen.frontline.deploy.difficulty": "BOT difficulty: %s",
+  "difficulty.frontline.easy": "Easy",
+  "difficulty.frontline.normal": "Normal",
+  "difficulty.frontline.hard": "Hard"
 }

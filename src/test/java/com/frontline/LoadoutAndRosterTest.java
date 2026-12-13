@@ -3,6 +3,7 @@ package com.frontline;
 import com.frontline.game.ArenaLayout;
 import com.frontline.loadout.ClassDefinition;
 import com.frontline.loadout.LoadoutValidator;
+import com.frontline.bot.BotProfile;
 import com.frontline.match.RosterPlanner;
 import com.frontline.team.Team;
 import org.junit.jupiter.api.Test;
@@ -36,5 +37,24 @@ class LoadoutAndRosterTest {
         assertTrue(l.objectiveX(0) < l.objectiveX(1));
         assertTrue(l.objectiveX(1) < l.objectiveX(2));
         assertTrue(l.objectiveX(2) < l.spawnCenterX(Team.DEFENDERS));
+    }
+
+    @Test
+    void attackersGetForwardSpawnBehindCapturedObjective() {
+        ArenaLayout l = new ArenaLayout(0, 64, 0);
+        assertTrue(l.forwardSpawnX(1) < l.objectiveX(0));
+        assertTrue(l.forwardSpawnX(2) > l.objectiveX(0));
+        assertTrue(l.forwardSpawnX(2) < l.objectiveX(1));
+        // defenders spawn well outside the capture radius (8) of the last objective
+        assertTrue(l.spawnCenterX(Team.DEFENDERS) - l.objectiveCenterX(2) > 20);
+    }
+
+    @Test
+    void difficultyIsBehaviourNotHealth() {
+        BotProfile easy = BotProfile.byName("easy");
+        BotProfile hard = BotProfile.byName("hard");
+        assertTrue(easy.reactionTicks() > hard.reactionTicks());
+        assertTrue(easy.aimErrorDegrees() > hard.aimErrorDegrees());
+        assertNull(BotProfile.byName("nightmare"));
     }
 }

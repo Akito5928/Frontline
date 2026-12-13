@@ -1,6 +1,7 @@
 package com.frontline.entity;
 
 import com.frontline.bot.BotCombatGoal;
+import com.frontline.bot.BotProfile;
 import com.frontline.team.Team;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.Level;
 /** FL's own humanoid combat entity (not a FakePlayer). Team and weapon are set by the match. */
 public class FLBotEntity extends PathfinderMob {
     private Team team = Team.DEFENDERS;
+    private BotProfile profile = BotProfile.normal();
 
     public FLBotEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -39,6 +41,14 @@ public class FLBotEntity extends PathfinderMob {
 
     public Team team() {
         return team;
+    }
+
+    public BotProfile profile() {
+        return profile;
+    }
+
+    public void setProfile(BotProfile profile) {
+        this.profile = profile;
     }
 
     /** Sets the team and gives team-coloured leather armor (cosmetic only). */

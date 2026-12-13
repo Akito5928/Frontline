@@ -55,3 +55,12 @@ packets use them), so none of these modes is playable in-game yet.
 - Career save/load to disk and a career screen
 - Apply AiLod/AiScheduler inside BotCombatGoal and measure with TickProfiler in a real match
 - Large-match numbers (32v32, 60-100 BR) must be profiled before being promised
+
+---
+
+# Balance update after first in-game test
+Problem: objective C was almost impossible to capture.
+- Attackers now respawn at a forward spawn behind the last captured objective (spec 4.1) instead of running from HQ.
+- Defenders' spawn moved from 14 to 28 blocks behind objective C (arena is 15 blocks longer).
+- BOT difficulty: easy / normal / hard (reaction, aim error, burst, reload). Menu default: easy.
+  Command: /fl start <2-8> [easy|normal|hard]  (command default: normal).

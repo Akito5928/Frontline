@@ -9,7 +9,7 @@ import com.frontline.team.Team;
 public record ArenaLayout(int x0, int standY, int z0) {
     public static final int OBJECTIVE_COUNT = 3;
     public static final int HALF_WIDTH = 20;
-    public static final int LENGTH = 110;
+    public static final int LENGTH = 125;
 
     public int floorY() {
         return standY - 1;
@@ -28,7 +28,12 @@ public record ArenaLayout(int x0, int standY, int z0) {
     }
 
     public double spawnCenterX(Team team) {
-        return team == Team.ATTACKERS ? x0 + 4.5 : x0 + 104.5;
+        return team == Team.ATTACKERS ? x0 + 4.5 : x0 + 118.5;
+    }
+
+    /** Attackers respawn behind the most recently captured objective (MASTER_SPEC 4.1 forward spawn). */
+    public double forwardSpawnX(int capturedCount) {
+        return objectiveCenterX(capturedCount - 1) - 10.0;
     }
 
     public float spawnYaw(Team team) {
