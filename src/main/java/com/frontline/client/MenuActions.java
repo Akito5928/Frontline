@@ -76,9 +76,9 @@ public final class MenuActions {
             boolean local = mc.isLocalServer();
             mc.level.disconnect();
             if (local) {
-                mc.disconnect(new GenericDirtMessageScreen(Component.translatable("menu.savingLevel")));
+                mc.clearLevel(new GenericDirtMessageScreen(Component.translatable("menu.savingLevel")));
             } else {
-                mc.disconnect();
+                mc.clearLevel();
             }
         }
         mc.setScreen(new FlTitleScreen());
