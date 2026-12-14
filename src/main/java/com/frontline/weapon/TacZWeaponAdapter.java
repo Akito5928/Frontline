@@ -102,7 +102,7 @@ public final class TacZWeaponAdapter implements WeaponAdapter {
         ItemStack p = createGun(primary);
         if (!p.isEmpty()) {
             player.getInventory().setItem(0, p);
-            for (ItemStack a : createAmmo(primary, 4)) {
+            for (ItemStack a : createAmmo(primary, 3)) {
                 player.getInventory().add(a);
             }
         }
@@ -110,7 +110,7 @@ public final class TacZWeaponAdapter implements WeaponAdapter {
             ItemStack s = createGun(secondary);
             if (!s.isEmpty()) {
                 player.getInventory().setItem(1, s);
-                for (ItemStack a : createAmmo(secondary, 2)) {
+                for (ItemStack a : createAmmo(secondary, 1)) {
                     player.getInventory().add(a);
                 }
             }

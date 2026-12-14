@@ -19,6 +19,8 @@ import net.minecraft.world.level.Level;
 public class FLBotEntity extends PathfinderMob {
     private Team team = Team.DEFENDERS;
     private BotProfile profile = BotProfile.normal();
+    /** Server tick count of the last moment this BOT was reviving a downed ally. */
+    public int lastReviveTick = -1000;
 
     public FLBotEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -45,6 +47,10 @@ public class FLBotEntity extends PathfinderMob {
 
     public BotProfile profile() {
         return profile;
+    }
+
+    public void markReviving() {
+        this.lastReviveTick = this.tickCount;
     }
 
     public void setProfile(BotProfile profile) {

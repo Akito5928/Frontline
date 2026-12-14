@@ -22,5 +22,9 @@ public final class FLNetwork {
         CHANNEL.registerMessage(id++, ResultsPacket.class, ResultsPacket::encode, ResultsPacket::decode, ResultsPacket::handle);
         CHANNEL.registerMessage(id++, OptionsPacket.class, OptionsPacket::encode, OptionsPacket::decode, OptionsPacket::handle);
         CHANNEL.registerMessage(id++, StartRequestPacket.class, StartRequestPacket::encode, StartRequestPacket::decode, StartRequestPacket::handle);
+        CHANNEL.registerMessage(id++, KillFeedPacket.class, KillFeedPacket::encode, KillFeedPacket::decode, KillFeedPacket::handle);
+        CHANNEL.registerMessage(id++, HitMarkerPacket.class, HitMarkerPacket::encode, HitMarkerPacket::decode, HitMarkerPacket::handle);
+        CHANNEL.registerMessage(id++, PingRequestPacket.class, PingRequestPacket::encode, PingRequestPacket::decode, PingRequestPacket::handle);
+        CHANNEL.registerMessage(id++, LeaveRequestPacket.class, LeaveRequestPacket::encode, LeaveRequestPacket::decode, LeaveRequestPacket::handle);
     }
 }

@@ -70,7 +70,9 @@ public final class ClassRegistry {
                     FrontLineMod.LOGGER.error("Class '{}' has no valid primary weapon and is disabled", id);
                     continue;
                 }
-                loaded.add(new ClassDefinition(id, List.copyOf(primaries), secondary));
+                int armor = o.has("armor") ? o.get("armor").getAsInt() : 50;
+                int medkits = o.has("medkits") ? o.get("medkits").getAsInt() : 2;
+                loaded.add(new ClassDefinition(id, List.copyOf(primaries), secondary, armor, medkits));
             }
         } catch (Exception e) {
             FrontLineMod.LOGGER.error("Failed to load classes.json", e);

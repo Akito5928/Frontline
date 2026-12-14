@@ -2,6 +2,7 @@ package com.frontline;
 
 import com.frontline.network.FLNetwork;
 import com.frontline.registry.ModEntities;
+import com.frontline.registry.ModItems;
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -17,6 +18,7 @@ public class FrontLineMod {
     public FrontLineMod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModEntities.ENTITY_TYPES.register(modBus);
+        ModItems.ITEMS.register(modBus);
         modBus.addListener(this::commonSetup);
         LOGGER.info("FrontLine - Operation Zero - constructing (Phase 0)");
     }

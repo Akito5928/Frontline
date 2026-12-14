@@ -64,3 +64,23 @@ Problem: objective C was almost impossible to capture.
 - Defenders' spawn moved from 14 to 28 blocks behind objective C (arena is 15 blocks longer).
 - BOT difficulty: easy / normal / hard (reaction, aim error, burst, reload). Menu default: easy.
   Command: /fl start <2-8> [easy|normal|hard]  (command default: normal).
+
+---
+
+# Big batch after the first in-game test (written without a Minecraft toolchain: compile status UNKNOWN until CI runs)
+
+Checked here: pure logic tests (52), JSON validity, every internal import resolves, syntax check of all Java files
+(only Minecraft/Forge/TACZ/Gson symbols are unresolved locally, as expected). NOT checked: real compile, in-game behaviour.
+
+| Area | What changed |
+|---|---|
+| Map | Large map (260 x 90) as JSON: 3 sectors (2 objectives, 2 objectives, HQ), buildings around objectives, scattered cover. Sector clears when all its objectives are captured (+50 tickets). Attackers spawn forward behind the cleared sector; defenders spawn behind the sector under attack. |
+| Combat | HP shown 0-100 (1 MC HP = 5), separate armor layer (class based, absorbs 50%), natural regeneration off during a match, Medkit item (self use, right click ally), hit markers, kill feed, custom HP/armor HUD (vanilla bars hidden) |
+| Squads | Squads of 4 (humans + BOTs), squad list on HUD, respawn next to a calm squad leader |
+| Medic | Humans go DOWN (8 s) when an ally medic is alive; a medic crouching within 2.5 blocks revives in 4 s (35% HP); bleeding out costs the ticket. Medic BOTs run to downed allies and revive. Odd-numbered BOTs are medics. |
+| Pings | V context (enemy / attack / defend / location), B danger, N move. Shown as coloured particle columns to the team for 10 s. Server finds the target. |
+| Flow | Pause menu replaced during a match (resume, settings, controls, leave match, quit). Results show assists and score. Score: kill, assist, capture, revive. |
+
+Still missing from the spec: title-screen menu (CAREER/INTEL/SETTINGS), faction select, loadout/attachment screen, minimap,
+BOT cover usage/retreat/resupply, BOT replacement on disconnect, Support/Recon, deployables, Battle Royale and Standoff in-game
+(rules exist and are tested), career save/load, multiplayer verification, LOD applied inside the BOT goal.

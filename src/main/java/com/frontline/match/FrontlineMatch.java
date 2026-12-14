@@ -7,27 +7,34 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Frontline rules (Vertical Slice): attackers capture the objectives in order. Capturing the last
- * one wins. Each capture restores tickets. Tickets hitting 0 or time running out means defenders win.
- * Pure logic - Minecraft glue calls {@link #tick(int, int)} and {@link #onAttackerDeath()} on the server.
+ * Frontline rules: attackers clear sectors in order; a sector is cleared when ALL its objectives are captured.
+ * Clearing a sector restores tickets; clearing the last sector (HQ) wins. Tickets at 0 or time running out
+ * means defenders win. Pure logic - Minecraft glue supplies player counts and death events.
  */
 public final class FrontlineMatch {
     private final FrontlineConfig config;
     private final MatchStateMachine stateMachine = new MatchStateMachine();
     private final TicketManager tickets;
-    private final List<CapturePoint> objectives = new ArrayList<>();
-    private int activeIndex;
+    private final List<List<CapturePoint>> sectors = new ArrayList<>();
+    private int activeSector;
     private int elapsedTicks;
     private MatchResult result;
 
-    public FrontlineMatch(FrontlineConfig config, List<String> objectiveIds) {
-        if (objectiveIds == null || objectiveIds.isEmpty()) {
-            throw new IllegalArgumentException("at least one objective is required");
+    public FrontlineMatch(FrontlineConfig config, List<List<String>> sectorObjectiveIds) {
+        if (sectorObjectiveIds == null || sectorObjectiveIds.isEmpty()) {
+            throw new IllegalArgumentException("at least one sector is required");
         }
         this.config = config;
         this.tickets = new TicketManager(config.initialTickets(), config.maxTickets());
-        for (String id : objectiveIds) {
-            objectives.add(new CapturePoint(id, config));
+        for (List<String> ids : sectorObjectiveIds) {
+            if (ids.isEmpty()) {
+                throw new IllegalArgumentException("a sector needs at least one objective");
+            }
+            List<CapturePoint> list = new ArrayList<>();
+            for (String id : ids) {
+                list.add(new CapturePoint(id, config));
+            }
+            sectors.add(list);
         }
     }
 
@@ -51,30 +58,45 @@ public final class FrontlineMatch {
         return Math.max(0, config.matchDurationTicks() - elapsedTicks);
     }
 
-    public List<CapturePoint> objectives() {
-        return Collections.unmodifiableList(objectives);
+    public int sectorCount() {
+        return sectors.size();
     }
 
-    /** The objective attackers currently have to take, or null when all are captured. */
-    public CapturePoint activeObjective() {
-        return activeIndex < objectives.size() ? objectives.get(activeIndex) : null;
+    /** Index of the sector under attack; equals sectorCount() once everything is captured. */
+    public int activeSector() {
+        return activeSector;
+    }
+
+    public List<CapturePoint> activeObjectives() {
+        return activeSector < sectors.size() ? Collections.unmodifiableList(sectors.get(activeSector)) : List.of();
     }
 
     public MatchResult result() {
         return result;
     }
 
-    /** Call once per server tick while ACTIVE with the player counts inside the active objective. */
-    public void tick(int attackersInside, int defendersInside) {
+    /**
+     * Call once per server tick while ACTIVE.
+     * @param countsPerActiveObjective for each active objective (same order): {attackersInside, defendersInside}
+     */
+    public void tick(List<int[]> countsPerActiveObjective) {
         if (state() != MatchState.ACTIVE) {
             return;
         }
         elapsedTicks++;
 
-        CapturePoint active = activeObjective();
-        if (active != null && active.tick(attackersInside, defendersInside) == CapturePoint.Event.CAPTURED) {
-            activeIndex++;
-            if (activeIndex >= objectives.size()) {
+        List<CapturePoint> active = activeObjectives();
+        boolean allCaptured = !active.isEmpty();
+        for (int i = 0; i < active.size(); i++) {
+            int[] c = i < countsPerActiveObjective.size() ? countsPerActiveObjective.get(i) : new int[]{0, 0};
+            active.get(i).tick(c[0], c[1]);
+            if (!active.get(i).isCaptured()) {
+                allCaptured = false;
+            }
+        }
+        if (allCaptured) {
+            activeSector++;
+            if (activeSector >= sectors.size()) {
                 finish(MatchResult.Outcome.ATTACKERS_WIN, MatchResult.Reason.HQ_CAPTURED);
                 return;
             }
@@ -86,7 +108,7 @@ public final class FrontlineMatch {
         }
     }
 
-    /** Call when an attacker's death is confirmed (ticket is spent on confirmed death). */
+    /** Call when an attacker's death is confirmed (a ticket is spent on confirmed death). */
     public void onAttackerDeath() {
         if (state() != MatchState.ACTIVE) {
             return;

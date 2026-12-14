@@ -12,6 +12,7 @@ import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -53,6 +54,17 @@ public final class GameEvents {
         FrontlineGame game = FrontlineGame.get();
         if (game != null && game.shouldBlockDamage(event.getEntity(), event.getSource())) {
             event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onHurt(LivingHurtEvent event) {
+        if (event.getEntity().level().isClientSide) {
+            return;
+        }
+        FrontlineGame game = FrontlineGame.get();
+        if (game != null) {
+            event.setAmount(game.onHurt(event.getEntity(), event.getSource(), event.getAmount()));
         }
     }
 

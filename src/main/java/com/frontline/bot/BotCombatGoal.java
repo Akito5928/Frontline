@@ -5,6 +5,7 @@ import com.frontline.game.FrontlineGame;
 import com.frontline.weapon.FireResult;
 import com.frontline.weapon.Weapons;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
@@ -21,6 +22,7 @@ public class BotCombatGoal extends Goal {
     private final FLBotEntity bot;
 
     private LivingEntity target;
+    private Entity reviveTarget;
     private int perceptionCd;
     private int navigationCd;
     private int reactionLeft;
@@ -68,13 +70,23 @@ public class BotCombatGoal extends Goal {
         if (--navigationCd <= 0) {
             navigationCd = profile.navigationTicks();
             if (target == null) {
-                Vec3 dest = game.destinationFor(bot);
-                if (dest != null) {
-                    bot.getNavigation().moveTo(dest.x, dest.y, dest.z, 1.0D);
+                reviveTarget = game.downedAllyFor(bot);
+                if (reviveTarget != null) {
+                    bot.getNavigation().moveTo(reviveTarget, 1.15D);
+                } else {
+                    Vec3 dest = game.destinationFor(bot);
+                    if (dest != null) {
+                        bot.getNavigation().moveTo(dest.x, dest.y, dest.z, 1.0D);
+                    }
                 }
             } else {
+                reviveTarget = null;
                 bot.getNavigation().stop();
             }
+        }
+        if (target == null && reviveTarget != null && reviveTarget.isAlive() && bot.distanceToSqr(reviveTarget) <= 4.0D) {
+            bot.markReviving();   // medic BOT revives a downed ally while standing next to them
+            bot.getNavigation().stop();
         }
 
         // Simulated reload

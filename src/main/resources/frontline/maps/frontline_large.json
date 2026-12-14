@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "frontline_large",
+  "bounds": { "minX": -10, "maxX": 250, "minZ": -45, "maxZ": 45 },
+  "attackerSpawnX": 6,
+  "objectives": [
+    { "id": "1A", "sector": 0, "x": 55,  "z": -18 },
+    { "id": "1B", "sector": 0, "x": 55,  "z": 18 },
+    { "id": "2A", "sector": 1, "x": 125, "z": -20 },
+    { "id": "2B", "sector": 1, "x": 125, "z": 20 },
+    { "id": "HQ", "sector": 2, "x": 200, "z": 0 }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "classes": [
-    { "id": "assault", "primaries": ["tacz:m4a1", "tacz:ak47", "tacz:hk416d"], "secondary": "tacz:glock_17" },
-    { "id": "medic",   "primaries": ["tacz:hk_mp5a5", "tacz:ump45", "tacz:g36k"], "secondary": "tacz:m1911" }
+    { "id": "assault", "armor": 50, "medkits": 2, "primaries": ["tacz:m4a1", "tacz:ak47", "tacz:hk416d"], "secondary": "tacz:glock_17" },
+    { "id": "medic",   "armor": 25, "medkits": 5, "primaries": ["tacz:hk_mp5a5", "tacz:ump45", "tacz:g36k"], "secondary": "tacz:m1911" }
   ]
 }

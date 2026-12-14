@@ -24,7 +24,7 @@ public class ResultsScreen extends Screen {
     @Override
     protected void init() {
         this.addRenderableWidget(Button.builder(Component.translatable("screen.frontline.results.back"), b -> this.onClose())
-                .bounds(this.width / 2 - 100, this.height / 2 + 50, 200, 20).build());
+                .bounds(this.width / 2 - 100, this.height / 2 + 58, 200, 20).build());
     }
 
     @Override
@@ -32,7 +32,7 @@ public class ResultsScreen extends Screen {
         g.fill(0, 0, this.width, this.height, 0xFF141414);
         int cx = this.width / 2;
         int cy = this.height / 2;
-        g.fill(cx - 130, cy - 70, cx + 130, cy + 80, 0xFF1D1F21);
+        g.fill(cx - 130, cy - 70, cx + 130, cy + 90, 0xFF1D1F21);
         g.fill(cx - 130, cy - 70, cx + 130, cy - 67, victory() ? 0xFFFF8C00 : 0xFFFF4D4D);
         g.drawCenteredString(this.font,
                 Component.translatable(victory() ? "screen.frontline.results.victory" : "screen.frontline.results.defeat"),
@@ -42,6 +42,8 @@ public class ResultsScreen extends Screen {
                 cx, cy - 38, 0xFF9CA3AA);
         g.drawCenteredString(this.font, Component.translatable("screen.frontline.results.kills", results.kills()), cx, cy - 10, 0xFFE6E6E6);
         g.drawCenteredString(this.font, Component.translatable("screen.frontline.results.deaths", results.deaths()), cx, cy + 5, 0xFFE6E6E6);
+        g.drawCenteredString(this.font, Component.translatable("screen.frontline.results.assists", results.assists()), cx, cy + 20, 0xFFE6E6E6);
+        g.drawCenteredString(this.font, Component.translatable("screen.frontline.results.score", results.score()), cx, cy + 35, 0xFFFF8C00);
         super.render(g, mouseX, mouseY, partialTick);
     }
 
