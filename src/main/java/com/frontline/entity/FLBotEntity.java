@@ -58,9 +58,8 @@ public class FLBotEntity extends PathfinderMob {
     }
 
     /** Sets the team and gives team-coloured leather armor (cosmetic only). */
-    public void setTeam(Team team) {
+    public void setTeam(Team team, int color) {
         this.team = team;
-        int color = team == Team.ATTACKERS ? 0xFF8C00 : 0x2F6FDE;
         dress(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET), color);
         dress(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE), color);
         this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);

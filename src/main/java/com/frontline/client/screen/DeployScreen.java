@@ -88,7 +88,7 @@ public class DeployScreen extends Screen {
             String primary = c.primaries().get(Math.floorMod(ClientState.primaryIdx, c.primaries().size()));
             FLNetwork.CHANNEL.sendToServer(new StartRequestPacket((byte) ClientState.team, c.id(), primary,
                     (byte) ClientState.SIZES[ClientState.sizeIdx % ClientState.SIZES.length],
-                    (byte) (ClientState.difficultyIdx % 3)));
+                    (byte) (ClientState.difficultyIdx % 3), (byte) ClientState.factionIdx));
             this.onClose();
         }).bounds(cx - 110, y + 124, 108, 20).build());
         this.addRenderableWidget(Button.builder(Component.translatable("screen.frontline.test.close"), b -> this.onClose())

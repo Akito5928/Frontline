@@ -14,7 +14,8 @@ import java.util.function.Supplier;
 public record HudPacket(byte state, short tickets, int remainingTicks, byte sector, byte sectorCount,
                         List<ObjectiveStatus> objectives, byte team, short hp, short armor, byte life,
                         short respawnTicks, short downTicks, short reviveTicks,
-                        short kills, short deaths, short assists, short score, List<SquadEntry> squad) {
+                        short kills, short deaths, short assists, short score, List<SquadEntry> squad,
+                        String attackerName, String defenderName, int attackerColor, int defenderColor) {
 
     public record ObjectiveStatus(String id, byte percent) {}
 
@@ -22,7 +23,8 @@ public record HudPacket(byte state, short tickets, int remainingTicks, byte sect
 
     public static HudPacket idle() {
         return new HudPacket((byte) 0, (short) 0, 0, (byte) 0, (byte) 0, List.of(), (byte) 0, (short) 0, (short) 0,
-                (byte) 0, (short) 0, (short) 0, (short) 0, (short) 0, (short) 0, (short) 0, (short) 0, List.of());
+                (byte) 0, (short) 0, (short) 0, (short) 0, (short) 0, (short) 0, (short) 0, (short) 0, List.of(),
+                "", "", 0xFF8C00, 0x2F6FDE);
     }
 
     public static void encode(HudPacket p, FriendlyByteBuf b) {
@@ -54,6 +56,10 @@ public record HudPacket(byte state, short tickets, int remainingTicks, byte sect
             b.writeByte(s.life());
             b.writeBoolean(s.leader());
         }
+        b.writeUtf(p.attackerName, 24);
+        b.writeUtf(p.defenderName, 24);
+        b.writeInt(p.attackerColor);
+        b.writeInt(p.defenderColor);
     }
 
     public static HudPacket decode(FriendlyByteBuf b) {
@@ -83,8 +89,13 @@ public record HudPacket(byte state, short tickets, int remainingTicks, byte sect
         for (int i = 0; i < m; i++) {
             squad.add(new SquadEntry(b.readUtf(24), b.readByte(), b.readByte(), b.readBoolean()));
         }
+        String attackerName = b.readUtf(24);
+        String defenderName = b.readUtf(24);
+        int attackerColor = b.readInt();
+        int defenderColor = b.readInt();
         return new HudPacket(state, tickets, remaining, sector, sectorCount, objectives, team, hp, armor, life,
-                respawn, down, revive, kills, deaths, assists, score, squad);
+                respawn, down, revive, kills, deaths, assists, score, squad,
+                attackerName, defenderName, attackerColor, defenderColor);
     }
 
     public static void handle(HudPacket p, Supplier<NetworkEvent.Context> ctx) {

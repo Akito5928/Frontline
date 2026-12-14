@@ -3,11 +3,13 @@ package com.frontline.client;
 import com.frontline.FrontLineMod;
 import com.frontline.client.screen.DeployScreen;
 import com.frontline.client.screen.FlPauseScreen;
+import com.frontline.client.screen.FlTitleScreen;
 import com.frontline.client.screen.TestScreen;
 import com.frontline.network.FLNetwork;
 import com.frontline.network.PingRequestPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.event.ScreenEvent;
@@ -66,10 +68,12 @@ public final class ClientForgeEvents {
         }
     }
 
-    /** During a match the vanilla pause menu is replaced by FL's pause menu. */
+    /** FL replaces the title screen, and during a match also the pause menu. */
     @SubscribeEvent
     public static void onScreenOpening(ScreenEvent.Opening event) {
-        if (ClientState.matchActive() && event.getNewScreen() instanceof PauseScreen) {
+        if (event.getNewScreen() instanceof TitleScreen) {
+            event.setNewScreen(new FlTitleScreen());      // FL owns the title screen (MASTER_SPEC 9.1)
+        } else if (ClientState.matchActive() && event.getNewScreen() instanceof PauseScreen) {
             event.setNewScreen(new FlPauseScreen());
         }
     }

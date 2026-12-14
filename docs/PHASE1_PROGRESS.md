@@ -84,3 +84,21 @@ Checked here: pure logic tests (52), JSON validity, every internal import resolv
 Still missing from the spec: title-screen menu (CAREER/INTEL/SETTINGS), faction select, loadout/attachment screen, minimap,
 BOT cover usage/retreat/resupply, BOT replacement on disconnect, Support/Recon, deployables, Battle Royale and Standoff in-game
 (rules exist and are tested), career save/load, multiplayer verification, LOD applied inside the BOT goal.
+
+---
+
+# Title screen, deploy flow, factions, career, richer arena (second big batch)
+Same status as the previous batch: pure logic tested (54 tests), JSON/lang consistency checked, syntax checked;
+real compile and in-game behaviour NOT verified until CI + a play test.
+
+| Area | What changed |
+|---|---|
+| Title screen | Minecraft title screen is replaced by FL's (DEPLOY, MULTIPLAYER, LOADOUT, CLASSES/PERSONNEL, CAREER, INTEL, SETTINGS, EXIT). MULTIPLAYER opens the normal server list. |
+| Deploy flow | Mode select -> match setup -> faction -> class -> loadout -> briefing -> DEPLOY. DEPLOY creates/loads the Superflat world "FrontLine_Arena" and the server starts the match a few seconds after joining (singleplayer). From a server, DEPLOY sends a validated start request. |
+| Factions | ATLAS SECURITY, RAVEN GROUP, SENTINEL DEFENSE, VIPER INDUSTRIES from factions.json. Cosmetic only: names, HUD/kill-feed colours, BOT armour colour. |
+| Career | Results update config/frontline/career.properties (matches, wins, kills, deaths, assists); CAREER screen shows them. |
+| Flow | Results: return to menu or stay. Pause menu: leave match, return to main menu. |
+| Arena | Roads with centre line, three building types (bunker, warehouse, two-story tower with stairs), container yards, barriers, lamp posts, perimeter wall. Pads turn orange when captured. Match sets noon, no day/night cycle, no mob spawning (restored afterwards). |
+
+Known limits: Battle Royale / Standoff cards say "coming soon"; attachments not implemented; DEPLOY world creation uses
+Minecraft internals that were written without compiling (first thing to check if the build fails).

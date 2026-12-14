@@ -1,5 +1,6 @@
 package com.frontline.client.screen;
 
+import com.frontline.client.MenuActions;
 import com.frontline.network.FLNetwork;
 import com.frontline.network.LeaveRequestPacket;
 import net.minecraft.client.gui.GuiGraphics;
@@ -15,25 +16,25 @@ public class FlPauseScreen extends Screen {
         super(Component.translatable("screen.frontline.pause.title"));
     }
 
+    private Button add(int y, String key, Button.OnPress action) {
+        return this.addRenderableWidget(new FlMenuButton(this.width / 2 - 110, y, 220, 22, Component.translatable(key), action));
+    }
+
     @Override
     protected void init() {
-        int cx = this.width / 2;
-        int y = this.height / 2 - 50;
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.frontline.pause.resume"), b -> this.onClose())
-                .bounds(cx - 100, y, 200, 20).build());
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.frontline.pause.settings"),
-                b -> this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options)))
-                .bounds(cx - 100, y + 24, 200, 20).build());
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.frontline.pause.controls"),
-                b -> this.minecraft.setScreen(new ControlsScreen(this, this.minecraft.options)))
-                .bounds(cx - 100, y + 48, 200, 20).build());
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.frontline.pause.leave"), b -> {
+        int y = this.height / 2 - 62;
+        add(y, "screen.frontline.pause.resume", b -> this.onClose());
+        add(y + 25, "screen.frontline.pause.settings", b -> this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options)));
+        add(y + 50, "screen.frontline.pause.controls", b -> this.minecraft.setScreen(new ControlsScreen(this, this.minecraft.options)));
+        add(y + 75, "screen.frontline.pause.leave", b -> {
             FLNetwork.CHANNEL.sendToServer(new LeaveRequestPacket());
             this.onClose();
-        }).bounds(cx - 100, y + 72, 200, 20).build());
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.frontline.pause.quit"),
-                b -> this.minecraft.stop())
-                .bounds(cx - 100, y + 96, 200, 20).build());
+        });
+        add(y + 100, "screen.frontline.pause.menu", b -> {
+            FLNetwork.CHANNEL.sendToServer(new LeaveRequestPacket());
+            MenuActions.returnToTitle(this.minecraft);
+        });
+        add(y + 125, "screen.frontline.pause.quit", b -> this.minecraft.stop());
     }
 
     @Override
@@ -41,9 +42,9 @@ public class FlPauseScreen extends Screen {
         g.fill(0, 0, this.width, this.height, 0xCC141414);
         int cx = this.width / 2;
         int cy = this.height / 2;
-        g.fill(cx - 120, cy - 80, cx + 120, cy + 76, 0xFF1D1F21);
-        g.fill(cx - 120, cy - 80, cx + 120, cy - 77, 0xFFFF8C00);
-        g.drawCenteredString(this.font, this.title, cx, cy - 70, 0xFFFF8C00);
+        g.fill(cx - 124, cy - 96, cx + 124, cy + 92, 0xFF1D1F21);
+        g.fill(cx - 124, cy - 96, cx + 124, cy - 93, 0xFFFF8C00);
+        g.drawCenteredString(this.font, this.title, cx, cy - 84, 0xFFFF8C00);
         super.render(g, mouseX, mouseY, partialTick);
     }
 

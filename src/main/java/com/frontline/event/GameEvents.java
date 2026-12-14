@@ -3,10 +3,13 @@ package com.frontline.event;
 import com.frontline.FrontLineMod;
 import com.frontline.command.FLCommands;
 import com.frontline.game.FrontlineGame;
+import com.frontline.game.PendingDeploy;
 import com.frontline.loadout.ClassRegistry;
 import com.frontline.network.FLNetwork;
 import com.frontline.network.OptionsPacket;
 import com.frontline.weapon.Weapons;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
@@ -18,6 +21,7 @@ import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.server.ServerLifecycleHooks;
 
 /** Server-side Forge events that drive the Frontline match. */
 @Mod.EventBusSubscriber(modid = FrontLineMod.MOD_ID)
@@ -32,6 +36,25 @@ public final class GameEvents {
         FrontlineGame game = FrontlineGame.get();
         if (game != null) {
             game.tick();
+        }
+        startPendingMatch();
+    }
+
+    /** Singleplayer: the title screen chose a loadout; start the match a moment after the player joined the FL world. */
+    private static void startPendingMatch() {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null || !PendingDeploy.isDue(server.getTickCount())) {
+            return;
+        }
+        if (server.getPlayerList().getPlayers().isEmpty()) {
+            return;
+        }
+        ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+        String error = FrontlineGame.start(player, PendingDeploy.team(), PendingDeploy.classId(),
+                PendingDeploy.primaryId(), PendingDeploy.teamSize(), PendingDeploy.difficulty(), PendingDeploy.faction());
+        PendingDeploy.clear();
+        if (error != null) {
+            player.sendSystemMessage(Component.literal("[FL] " + error));
         }
     }
 
@@ -73,6 +96,9 @@ public final class GameEvents {
         if (event.getEntity() instanceof ServerPlayer sp && Weapons.isAvailable()) {
             ClassRegistry.load(Weapons.get());
             FLNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new OptionsPacket(ClassRegistry.all()));
+            if (PendingDeploy.isActive()) {
+                PendingDeploy.arm(sp.server.getTickCount() + 80L);
+            }
         }
     }
 

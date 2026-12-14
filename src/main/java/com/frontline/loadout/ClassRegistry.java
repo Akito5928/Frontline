@@ -36,6 +36,34 @@ public final class ClassRegistry {
         return null;
     }
 
+    /**
+     * Class list exactly as written in classes.json, without checking weapon ids against TACZ
+     * (TACZ data is only available once a world is loaded). The server validates again at match start.
+     */
+    public static List<ClassDefinition> loadRaw() {
+        List<ClassDefinition> raw = new ArrayList<>();
+        try (InputStream in = ClassRegistry.class.getResourceAsStream("/frontline/classes.json")) {
+            if (in == null) {
+                return raw;
+            }
+            JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            for (JsonElement el : root.getAsJsonArray("classes")) {
+                JsonObject o = el.getAsJsonObject();
+                List<String> primaries = new ArrayList<>();
+                for (JsonElement p : o.getAsJsonArray("primaries")) {
+                    primaries.add(p.getAsString());
+                }
+                raw.add(new ClassDefinition(o.get("id").getAsString(), List.copyOf(primaries),
+                        o.has("secondary") ? o.get("secondary").getAsString() : null,
+                        o.has("armor") ? o.get("armor").getAsInt() : 50,
+                        o.has("medkits") ? o.get("medkits").getAsInt() : 2));
+            }
+        } catch (Exception e) {
+            FrontLineMod.LOGGER.error("Failed to read classes.json", e);
+        }
+        return raw;
+    }
+
     public static void load(WeaponAdapter adapter) {
         List<ClassDefinition> loaded = new ArrayList<>();
         try (InputStream in = ClassRegistry.class.getResourceAsStream("/frontline/classes.json")) {

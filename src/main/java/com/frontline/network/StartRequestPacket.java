@@ -10,7 +10,7 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.function.Supplier;
 
 /** Client -> server REQUEST to deploy. The server validates everything; the client decides nothing. */
-public record StartRequestPacket(byte team, String classId, String primaryId, byte teamSize, byte difficulty) {
+public record StartRequestPacket(byte team, String classId, String primaryId, byte teamSize, byte difficulty, byte faction) {
     private static final String[] DIFFICULTIES = {"easy", "normal", "hard"};
 
 
@@ -20,10 +20,11 @@ public record StartRequestPacket(byte team, String classId, String primaryId, by
         b.writeUtf(p.primaryId, 64);
         b.writeByte(p.teamSize);
         b.writeByte(p.difficulty);
+        b.writeByte(p.faction);
     }
 
     public static StartRequestPacket decode(FriendlyByteBuf b) {
-        return new StartRequestPacket(b.readByte(), b.readUtf(32), b.readUtf(64), b.readByte(), b.readByte());
+        return new StartRequestPacket(b.readByte(), b.readUtf(32), b.readUtf(64), b.readByte(), b.readByte(), b.readByte());
     }
 
     public static void handle(StartRequestPacket p, Supplier<NetworkEvent.Context> ctx) {
@@ -40,7 +41,7 @@ public record StartRequestPacket(byte team, String classId, String primaryId, by
                 return;
             }
             String error = FrontlineGame.start(sender, Team.values()[p.team], p.classId, p.primaryId, p.teamSize,
-                    DIFFICULTIES[p.difficulty]);
+                    DIFFICULTIES[p.difficulty], p.faction);
             if (error != null) {
                 sender.sendSystemMessage(Component.literal("[FL] " + error));
             }

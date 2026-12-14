@@ -23,8 +23,11 @@ public class ResultsScreen extends Screen {
 
     @Override
     protected void init() {
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.frontline.results.back"), b -> this.onClose())
-                .bounds(this.width / 2 - 100, this.height / 2 + 58, 200, 20).build());
+        this.addRenderableWidget(new FlMenuButton(this.width / 2 - 100, this.height / 2 + 58, 200, 22,
+                Component.translatable("screen.frontline.results.menu"),
+                b -> com.frontline.client.MenuActions.returnToTitle(this.minecraft)));
+        this.addRenderableWidget(new FlMenuButton(this.width / 2 - 100, this.height / 2 + 84, 200, 22,
+                Component.translatable("screen.frontline.results.back"), b -> this.onClose()));
     }
 
     @Override
@@ -32,7 +35,7 @@ public class ResultsScreen extends Screen {
         g.fill(0, 0, this.width, this.height, 0xFF141414);
         int cx = this.width / 2;
         int cy = this.height / 2;
-        g.fill(cx - 130, cy - 70, cx + 130, cy + 90, 0xFF1D1F21);
+        g.fill(cx - 130, cy - 70, cx + 130, cy + 112, 0xFF1D1F21);
         g.fill(cx - 130, cy - 70, cx + 130, cy - 67, victory() ? 0xFFFF8C00 : 0xFFFF4D4D);
         g.drawCenteredString(this.font,
                 Component.translatable(victory() ? "screen.frontline.results.victory" : "screen.frontline.results.defeat"),

@@ -36,7 +36,7 @@ public final class FlHud {
         topPanel(g, font, p, width);
         bottomBars(g, font, p, width, height);
         squad(g, font, p);
-        killFeed(g, font, width);
+        killFeed(g, font, p, width);
         hitMarker(g, width, height);
         centerMessages(g, font, p, width, height);
     }
@@ -45,13 +45,16 @@ public final class FlHud {
         int cx = width / 2;
         int totalSec = Math.max(0, p.remainingTicks() / 20);
         String time = String.format("%02d:%02d", totalSec / 60, totalSec % 60);
-        int w = 230;
-        g.fill(cx - w / 2, 4, cx + w / 2, 52, PANEL);
+        int w = 300;
+        g.fill(cx - w / 2, 4, cx + w / 2, 66, PANEL);
         g.fill(cx - w / 2, 4, cx + w / 2, 6, ACCENT);
-        g.drawCenteredString(font, Component.translatable("hud.frontline.status", p.tickets(), time), cx, 10, TEXT);
+        g.drawString(font, p.attackerName(), cx - w / 2 + 8, 9, p.attackerColor(), false);
+        String dn = p.defenderName();
+        g.drawString(font, dn, cx + w / 2 - 8 - font.width(dn), 9, p.defenderColor(), false);
+        g.drawCenteredString(font, Component.translatable("hud.frontline.status", p.tickets(), time), cx, 21, TEXT);
         if (p.sector() < p.sectorCount()) {
             g.drawCenteredString(font, Component.translatable("hud.frontline.sector", p.sector() + 1, p.sectorCount()),
-                    cx, 22, SECONDARY);
+                    cx, 32, SECONDARY);
         }
         List<HudPacket.ObjectiveStatus> objs = p.objectives();
         int n = objs.size();
@@ -59,9 +62,9 @@ public final class FlHud {
             HudPacket.ObjectiveStatus o = objs.get(i);
             int slotW = (w - 20) / Math.max(1, n);
             int x0 = cx - w / 2 + 10 + i * slotW;
-            g.drawString(font, Component.translatable("hud.frontline.objective", o.id(), o.percent()), x0, 33, TEXT, false);
-            g.fill(x0, 44, x0 + slotW - 6, 47, BG);
-            g.fill(x0, 44, x0 + (slotW - 6) * Math.max(0, Math.min(100, o.percent())) / 100, 47, ACCENT);
+            g.drawString(font, Component.translatable("hud.frontline.objective", o.id(), o.percent()), x0, 43, TEXT, false);
+            g.fill(x0, 54, x0 + slotW - 6, 58, BG);
+            g.fill(x0, 54, x0 + (slotW - 6) * Math.max(0, Math.min(100, o.percent())) / 100, 58, ACCENT);
         }
     }
 
@@ -83,7 +86,7 @@ public final class FlHud {
     }
 
     private static void squad(GuiGraphics g, Font font, HudPacket p) {
-        int y = 60;
+        int y = 76;
         for (HudPacket.SquadEntry s : p.squad()) {
             int color = s.life() == 1 ? WARNING : (s.life() >= 2 ? SECONDARY : TEXT);
             String tag = s.leader() ? "* " : "";
@@ -97,7 +100,7 @@ public final class FlHud {
         }
     }
 
-    private static void killFeed(GuiGraphics g, Font font, int width) {
+    private static void killFeed(GuiGraphics g, Font font, HudPacket p, int width) {
         long now = System.currentTimeMillis();
         int y = 8;
         for (ClientState.FeedEntry e : ClientState.KILL_FEED) {
@@ -109,10 +112,10 @@ public final class FlHud {
             int x = width - 8 - total;
             g.fill(x - 3, y - 2, width - 5, y + 10, PANEL);
             if (!left.isEmpty()) {
-                g.drawString(font, e.killer(), x, y, e.killerTeam() == 0 ? ACCENT : BLUE, false);
+                g.drawString(font, e.killer(), x, y, e.killerTeam() == 0 ? p.attackerColor() : p.defenderColor(), false);
                 g.drawString(font, "  >  ", x + font.width(e.killer()), y, SECONDARY, false);
             }
-            g.drawString(font, e.victim(), x + font.width(left), y, e.victimTeam() == 0 ? ACCENT : BLUE, false);
+            g.drawString(font, e.victim(), x + font.width(left), y, e.victimTeam() == 0 ? p.attackerColor() : p.defenderColor(), false);
             y += 14;
         }
     }

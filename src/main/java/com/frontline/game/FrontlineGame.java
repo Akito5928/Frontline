@@ -5,6 +5,9 @@ import com.frontline.bot.BotProfile;
 import com.frontline.combat.ArmorModel;
 import com.frontline.combat.HealthScale;
 import com.frontline.entity.FLBotEntity;
+import com.frontline.faction.Faction;
+import com.frontline.faction.FactionPicker;
+import com.frontline.faction.FactionRegistry;
 import com.frontline.loadout.ClassDefinition;
 import com.frontline.loadout.ClassRegistry;
 import com.frontline.loadout.LoadoutValidator;
@@ -96,6 +99,11 @@ public final class FrontlineGame {
 
     public static String start(ServerPlayer starter, Team team, String classId, String primaryId, int teamSize,
                                String difficulty) {
+        return start(starter, team, classId, primaryId, teamSize, difficulty, 0);
+    }
+
+    public static String start(ServerPlayer starter, Team team, String classId, String primaryId, int teamSize,
+                               String difficulty, int faction) {
         BotProfile profile = BotProfile.byName(difficulty);
         if (profile == null) {
             return "Unknown difficulty (use easy, normal or hard): " + difficulty;
@@ -118,7 +126,7 @@ public final class FrontlineGame {
             return "Weapon not allowed for this class: " + primaryId;
         }
         try {
-            instance = new FrontlineGame(starter, team, classId, primaryId, teamSize, profile);
+            instance = new FrontlineGame(starter, team, classId, primaryId, teamSize, profile, faction);
         } catch (RuntimeException e) {
             instance = null;
             FrontLineMod.LOGGER.error("FL match could not be started", e);
@@ -187,13 +195,22 @@ public final class FrontlineGame {
     private final boolean friendlyFire = false;
     private final BotProfile profile;
     private final boolean previousNaturalRegen;
+    private final boolean previousDaylightCycle;
+    private final boolean previousMobSpawning;
+    private final Faction attackerFaction;
+    private final Faction defenderFaction;
     private int phaseTicks = BRIEFING_TICKS;
     private boolean finishedHandled;
     private long tickCounter;
 
     private FrontlineGame(ServerPlayer starter, Team team, String classId, String primaryId, int teamSize,
-                          BotProfile profile) {
+                          BotProfile profile, int factionIndex) {
         this.profile = profile;
+        int factionCount = FactionRegistry.all().size();
+        Faction own = FactionRegistry.get(factionIndex);
+        Faction enemy = FactionRegistry.get(FactionPicker.enemyOf(factionIndex, factionCount));
+        this.attackerFaction = team == Team.ATTACKERS ? own : enemy;
+        this.defenderFaction = team == Team.ATTACKERS ? enemy : own;
         this.server = starter.getServer();
         this.level = starter.serverLevel();
         this.map = MapLoader.load(DEFAULT_MAP);
@@ -236,6 +253,11 @@ public final class FrontlineGame {
 
         this.previousNaturalRegen = level.getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION);
         level.getGameRules().getRule(GameRules.RULE_NATURAL_REGENERATION).set(false, server);
+        this.previousDaylightCycle = level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT);
+        this.previousMobSpawning = level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING);
+        level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
+        level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
+        level.setDayTime(6000L);
 
         match.advance(MatchState.SETUP);
         match.advance(MatchState.WAITING);
@@ -243,8 +265,9 @@ public final class FrontlineGame {
 
         Vec3 p = pickSpawn(human);
         starter.teleportTo(level, p.x, p.y, p.z, layout.spawnYaw(team), 0.0F);
-        broadcast(Component.literal("[FL] Frontline " + teamSize + "v" + teamSize + " - briefing. You are "
-                + team.name() + ". Attackers: clear sector 1, sector 2, then capture HQ. Medic crouches next to a downed ally to revive."));
+        broadcast(Component.literal("[FL] " + attackerFaction.name() + " (attackers) vs " + defenderFaction.name()
+                + " (defenders), " + teamSize + "v" + teamSize + ". You are " + team.name()
+                + ". Attackers: clear sector 1, sector 2, then capture HQ. A medic crouches next to a downed ally to revive."));
         FrontLineMod.LOGGER.info("FL match created: {} slots, team size {}", slots.size(), teamSize);
     }
 
@@ -710,6 +733,9 @@ public final class FrontlineGame {
             for (Slot s : attackersInside) {
                 score.add(key(s), ScoreEvent.CAPTURE);
             }
+            for (ObjectiveDef cleared : map.objectivesIn(before)) {
+                ArenaBuilder.paintPad(level, layout, cleared, true);
+            }
             broadcast(Component.literal("[FL] Sector " + (before + 1) + " cleared! Tickets restored, attackers move up."));
         }
     }
@@ -783,7 +809,9 @@ public final class FrontlineGame {
                     (byte) s.team.ordinal(), (short) HealthScale.toFl(sp.getHealth(), sp.getMaxHealth()),
                     (short) s.armor.armor(), (byte) s.life.state().ordinal(),
                     (short) s.life.respawnRemainingTicks(), (short) down, (short) revive,
-                    (short) s.kills, (short) s.deaths, (short) s.assists, clampShort(score.total(key(s))), squad));
+                    (short) s.kills, (short) s.deaths, (short) s.assists, clampShort(score.total(key(s))), squad,
+                    attackerFaction.name(), defenderFaction.name(), 0xFF000000 | attackerFaction.color(),
+                    0xFF000000 | defenderFaction.color()));
         }
     }
 
@@ -867,7 +895,7 @@ public final class FrontlineGame {
         s.down = null;
         Vec3 p = pickSpawn(s);
         bot.moveTo(p.x, p.y, p.z, layout.spawnYaw(s.team), 0.0F);
-        bot.setTeam(s.team);
+        bot.setTeam(s.team, (s.team == Team.ATTACKERS ? attackerFaction : defenderFaction).color());
         bot.setProfile(profile);
         bot.setCustomName(Component.literal(s.name));
         bot.setCustomNameVisible(true);
@@ -963,6 +991,8 @@ public final class FrontlineGame {
             }
         }
         level.getGameRules().getRule(GameRules.RULE_NATURAL_REGENERATION).set(previousNaturalRegen, server);
+        level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(previousDaylightCycle, server);
+        level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(previousMobSpawning, server);
         if (match.state() != MatchState.CLEANUP) {
             match.advance(MatchState.CLEANUP);
         }

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "factions": [
+    { "id": "atlas",    "name": "ATLAS SECURITY",    "tagline": "Private security contractor",   "color": "FF8C00" },
+    { "id": "raven",    "name": "RAVEN GROUP",       "tagline": "Covert operations unit",         "color": "2F6FDE" },
+    { "id": "sentinel", "name": "SENTINEL DEFENSE",  "tagline": "National defense forces",        "color": "3FA34D" },
+    { "id": "viper",    "name": "VIPER INDUSTRIES",  "tagline": "Industrial mercenary company",   "color": "B03AC8" }
+  ]
+}
