@@ -1,6 +1,7 @@
 package com.frontline.network;
 
-import com.frontline.game.FrontlineGame;
+import com.frontline.game.GameManager;
+import com.frontline.game.GameSession;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
@@ -22,7 +23,7 @@ public record PingRequestPacket(byte kind) {
         NetworkEvent.Context c = ctx.get();
         c.enqueueWork(() -> {
             ServerPlayer sender = c.getSender();
-            FrontlineGame game = FrontlineGame.get();
+            GameSession game = GameManager.current();
             if (sender != null && game != null && p.kind >= 0 && p.kind <= 2) {
                 game.handlePing(sender, p.kind);
             }

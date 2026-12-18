@@ -62,6 +62,14 @@ public final class BattleRoyaleMatch {
         state.put(victim, MemberState.DOWNED);
     }
 
+    /** Eliminates a member outright (used for BOTs, which never go down). */
+    public void forceEliminate(String member) {
+        MemberState s = state.get(member);
+        if (!finished && s != null && s != MemberState.ELIMINATED) {
+            eliminate(member);
+        }
+    }
+
     public boolean revive(String member) {
         if (finished || state.get(member) != MemberState.DOWNED) {
             return false;

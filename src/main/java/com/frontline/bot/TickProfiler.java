@@ -22,4 +22,8 @@ public final class TickProfiler {
         long[] s = stats.get(category);
         return s == null ? 0 : s[1];
     }
+
+    public void reset() {
+        stats.clear();
+    }
 }

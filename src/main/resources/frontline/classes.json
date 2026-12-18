@@ -1,7 +1,17 @@
 {
-  "version": 1,
+  "version": 2,
   "classes": [
-    { "id": "assault", "armor": 50, "medkits": 2, "primaries": ["tacz:m4a1", "tacz:ak47", "tacz:hk416d"], "secondary": "tacz:glock_17" },
-    { "id": "medic",   "armor": 25, "medkits": 5, "primaries": ["tacz:hk_mp5a5", "tacz:ump45", "tacz:g36k"], "secondary": "tacz:m1911" }
+    { "id": "assault", "armor": 50, "medkits": 2,
+      "primaries": ["tacz:m4a1", "tacz:ak47", "tacz:hk416d", "tacz:scar_l", "tacz:m16a4"], "secondary": "tacz:glock_17",
+      "gadgets": { "sandbags": 1 } },
+    { "id": "medic", "armor": 25, "medkits": 5,
+      "primaries": ["tacz:hk_mp5a5", "tacz:ump45", "tacz:g36k", "tacz:vector45"], "secondary": "tacz:m1911",
+      "gadgets": { "med_station": 2 } },
+    { "id": "support", "armor": 50, "medkits": 2,
+      "primaries": ["tacz:rpk", "tacz:m249", "tacz:ak47"], "secondary": "tacz:glock_17", "botPool": 2,
+      "gadgets": { "ammo_box": 3, "sandbags": 2, "barricade": 1 } },
+    { "id": "recon", "armor": 25, "medkits": 2,
+      "primaries": ["tacz:mk14", "tacz:sks_tactical", "tacz:m700", "tacz:ai_awp"], "secondary": "tacz:m1911", "botPool": 2,
+      "gadgets": { "binoculars": 1 } }
   ]
 }

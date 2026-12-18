@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "slots": {
+    "scope":        ["tacz:sight_sro_dot", "tacz:sight_t1", "tacz:sight_rmr_dot", "tacz:scope_acog_ta31", "tacz:scope_elcan_4x", "tacz:scope_lpvo_1_6"],
+    "muzzle":       ["tacz:muzzle_silencer_knight_qd", "tacz:muzzle_brake_cyclone_d2", "tacz:muzzle_compensator_trident"],
+    "grip":         ["tacz:grip_vertical_military", "tacz:grip_magpul_afg_2"],
+    "laser":        ["tacz:laser_peq15"],
+    "stock":        ["tacz:stock_moe", "tacz:stock_tactical_ar"],
+    "extended_mag": ["tacz:extended_mag_1", "tacz:extended_mag_2"]
+  }
+}

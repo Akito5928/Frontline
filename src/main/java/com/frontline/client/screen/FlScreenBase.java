@@ -50,6 +50,46 @@ public abstract class FlScreenBase extends Screen {
         return this.addRenderableWidget(new FlMenuButton(x, y, w, 22, label, action));
     }
 
+    protected FlMenuButton menuButton(int x, int y, int w, int h, Component label, Button.OnPress action) {
+        return this.addRenderableWidget(new FlMenuButton(x, y, w, h, label, action));
+    }
+
+    // ---- layout that follows the window size / GUI scale (nothing may fall off the screen)
+
+    protected int contentTop() {
+        return 70;
+    }
+
+    protected int contentBottom() {
+        return this.height - 52;
+    }
+
+    protected int listX() {
+        return 40;
+    }
+
+    protected int listW() {
+        return Math.max(150, Math.min(250, this.width / 3));
+    }
+
+    protected int panelX() {
+        return listX() + listW() + 20;
+    }
+
+    protected int panelRight() {
+        return this.width - 70;
+    }
+
+    protected int panelW() {
+        return Math.max(120, panelRight() - panelX());
+    }
+
+    /** Vertical distance between list entries so that `count` entries fit between the header and the footer. */
+    protected int listStep(int count) {
+        int avail = contentBottom() - contentTop();
+        return Math.max(17, Math.min(27, avail / Math.max(1, count)));
+    }
+
     /** BACK at the bottom left and an optional NEXT at the bottom right. */
     protected void navButtons(Component nextLabel, Runnable next) {
         menuButton(40, this.height - 40, 120, Component.translatable("screen.frontline.nav.back"), b -> back());

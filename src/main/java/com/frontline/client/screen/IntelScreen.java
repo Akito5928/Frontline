@@ -17,15 +17,18 @@ public class IntelScreen extends FlScreenBase {
 
     @Override
     protected void renderContent(GuiGraphics g, int mouseX, int mouseY) {
-        int x = 60;
-        int w = this.width - 190;
-        g.fill(x, 76, x + w, this.height - 60, PANEL);
-        g.fill(x, 76, x + w, 79, ACCENT);
-        int y = 90;
-        for (int i = 1; i <= 8; i++) {
+        int x = 50;
+        int w = this.width - 150;
+        g.fill(x, contentTop() + 4, x + w, contentBottom(), PANEL);
+        g.fill(x, contentTop() + 4, x + w, contentTop() + 7, ACCENT);
+        int y = contentTop() + 14;
+        for (int i = 1; i <= 10; i++) {
             Component line = Component.translatable("screen.frontline.intel.l" + i);
             drawWrapped(g, line, x + 14, y, w - 28, i <= 2 ? TEXT : SECONDARY);
-            y += this.font.split(line, w - 28).size() * 11 + 6;
+            y += this.font.split(line, w - 28).size() * 11 + 5;
+            if (y > contentBottom() - 14) {
+                break;
+            }
         }
     }
 }

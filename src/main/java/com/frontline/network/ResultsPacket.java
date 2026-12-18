@@ -8,21 +8,25 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-public record ResultsPacket(byte outcome, byte reason, short kills, short deaths, short assists, short score, byte team) {
+/** result: 0 win, 1 loss, 2 draw (from the receiving player's point of view). placement: 0 when not used. */
+public record ResultsPacket(byte mode, byte result, String reasonKey, short kills, short deaths, short assists,
+                            short score, short placement, String winnerName) {
 
     public static void encode(ResultsPacket p, FriendlyByteBuf b) {
-        b.writeByte(p.outcome);
-        b.writeByte(p.reason);
+        b.writeByte(p.mode);
+        b.writeByte(p.result);
+        b.writeUtf(p.reasonKey, 80);
         b.writeShort(p.kills);
         b.writeShort(p.deaths);
         b.writeShort(p.assists);
         b.writeShort(p.score);
-        b.writeByte(p.team);
+        b.writeShort(p.placement);
+        b.writeUtf(p.winnerName, 32);
     }
 
     public static ResultsPacket decode(FriendlyByteBuf b) {
-        return new ResultsPacket(b.readByte(), b.readByte(), b.readShort(), b.readShort(), b.readShort(),
-                b.readShort(), b.readByte());
+        return new ResultsPacket(b.readByte(), b.readByte(), b.readUtf(80), b.readShort(), b.readShort(), b.readShort(),
+                b.readShort(), b.readShort(), b.readUtf(32));
     }
 
     public static void handle(ResultsPacket p, Supplier<NetworkEvent.Context> ctx) {

@@ -23,6 +23,16 @@ public final class ClassRegistry {
 
     private ClassRegistry() {}
 
+    private static java.util.Map<String, Integer> gadgetsOf(JsonObject o) {
+        java.util.Map<String, Integer> gadgets = new java.util.LinkedHashMap<>();
+        if (o.has("gadgets")) {
+            for (java.util.Map.Entry<String, JsonElement> e : o.getAsJsonObject("gadgets").entrySet()) {
+                gadgets.put(e.getKey(), e.getValue().getAsInt());
+            }
+        }
+        return gadgets;
+    }
+
     public static List<ClassDefinition> all() {
         return classes;
     }
@@ -56,7 +66,8 @@ public final class ClassRegistry {
                 raw.add(new ClassDefinition(o.get("id").getAsString(), List.copyOf(primaries),
                         o.has("secondary") ? o.get("secondary").getAsString() : null,
                         o.has("armor") ? o.get("armor").getAsInt() : 50,
-                        o.has("medkits") ? o.get("medkits").getAsInt() : 2));
+                        o.has("medkits") ? o.get("medkits").getAsInt() : 2,
+                        gadgetsOf(o), o.has("botPool") ? o.get("botPool").getAsInt() : primaries.size()));
             }
         } catch (Exception e) {
             FrontLineMod.LOGGER.error("Failed to read classes.json", e);
@@ -100,7 +111,8 @@ public final class ClassRegistry {
                 }
                 int armor = o.has("armor") ? o.get("armor").getAsInt() : 50;
                 int medkits = o.has("medkits") ? o.get("medkits").getAsInt() : 2;
-                loaded.add(new ClassDefinition(id, List.copyOf(primaries), secondary, armor, medkits));
+                int botPool = o.has("botPool") ? o.get("botPool").getAsInt() : primaries.size();
+                loaded.add(new ClassDefinition(id, List.copyOf(primaries), secondary, armor, medkits, gadgetsOf(o), botPool));
             }
         } catch (Exception e) {
             FrontLineMod.LOGGER.error("Failed to load classes.json", e);

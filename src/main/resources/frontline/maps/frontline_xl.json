@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "frontline_xl",
+  "bounds": { "minX": -10, "maxX": 340, "minZ": -75, "maxZ": 75 },
+  "attackerSpawnX": 8,
+  "objectives": [
+    { "id": "1A", "sector": 0, "x": 70,  "z": -40 },
+    { "id": "1B", "sector": 0, "x": 70,  "z": 0 },
+    { "id": "1C", "sector": 0, "x": 70,  "z": 40 },
+    { "id": "2A", "sector": 1, "x": 170, "z": -40 },
+    { "id": "2B", "sector": 1, "x": 170, "z": 0 },
+    { "id": "2C", "sector": 1, "x": 170, "z": 40 },
+    { "id": "HQ", "sector": 2, "x": 280, "z": 0 }
+  ]
+}

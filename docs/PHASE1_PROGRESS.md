@@ -102,3 +102,38 @@ real compile and in-game behaviour NOT verified until CI + a play test.
 
 Known limits: Battle Royale / Standoff cards say "coming soon"; attachments not implemented; DEPLOY world creation uses
 Minecraft internals that were written without compiling (first thing to check if the build fails).
+
+---
+
+# Status after the "full game" batch (policy update: no more phases; goal = complete game)
+
+Written without a Minecraft toolchain. Checked here: 61 unit tests (pure rules), JSON + language consistency, imports,
+syntax of every Java file, no unresolved FL-internal symbols. NOT checked: the real compile, in-game behaviour, performance.
+
+## Architecture
+`GameSession` (interface) <- `MatchSession` (shared engine) <- `FrontlineGame` / `StandoffGame` / `BattleRoyaleGame`;
+`GameManager` validates start requests and holds the running match. Weapon access stays behind `WeaponAdapter`.
+
+## Implemented
+- Modes: Frontline (2..32 per side, large map for 16+), Standoff (2-5 factions, 5 neutral points, home bases), Battle Royale
+  (solo/duo/squad, island with towns, loot, parachute drop, shrinking zone with damage, airdrops, down/revive, placements).
+- Classes: Assault, Medic, Support (MG, ammo box, sandbags, barricade), Recon (marksman, binoculars = team spotting).
+- Gear: medkit, armor plate, ammo box, sandbags, barricade, medical station (server-managed limits, removed after the match).
+- Attachments: optic, muzzle, grip, laser, stock, magazine (installed only when TACZ says the weapon accepts them).
+- BOT: strafing fire, cover (line-of-sight test) + peek, retreat + self-heal, medic revive, ammo/resupply (Support helps),
+  sharing sightings, reacting to gunfire/being shot/ping orders, squad follow, Battle Royale looting and zone movement,
+  difficulty easy/normal/hard/elite (behaviour only). AiLod + AiScheduler + TickProfiler are applied; the log prints
+  FL_AI_PROFILE every 30 s of a match with the measured per-BOT cost.
+- Humans: BOT takeover 5 s after a player leaves; late joiners replace a calm/dead BOT; abandoned inventories are restored.
+- UI: adaptive title screen, mode select (all 3 modes), per-mode setup, faction, class, loadout + attachments, briefing,
+  HUD (mode info panel, objectives, squad, kill feed, hit marker, minimap with objectives/squad/spotted enemies/zone/airdrops),
+  pause menu, results (placement, winner), career, intel.
+
+## Not verified / known limits (be honest about these)
+- Compile status and in-game behaviour of everything above are unknown until CI + a play test.
+- 32v32 and 100-player Battle Royale performance has NOT been measured; read FL_AI_PROFILE from a real match before claiming anything.
+- BOT reload is simulated (mags counter + refill), not TACZ's reload state. Bolt-action rifles: BOTs avoid them (botPool).
+- 3D ping markers are particle columns (not screen-space icons). Spotting marks enemies with the glowing effect (visible to everyone).
+- A fifth Standoff faction reuses a faction name with "II" (only four factions exist).
+- Multiplayer (LAN/dedicated): server-authoritative by design, never tested with two real players.
+- The weapon system is still TACZ. FL's own weapon system is a future project (adapter boundary is kept).

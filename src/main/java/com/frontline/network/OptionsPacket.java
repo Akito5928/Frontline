@@ -23,6 +23,14 @@ public record OptionsPacket(List<ClassDefinition> classes) {
                 b.writeUtf(w);
             }
             b.writeUtf(c.secondary() == null ? "" : c.secondary());
+            b.writeVarInt(c.armor());
+            b.writeVarInt(c.medkits());
+            b.writeVarInt(c.botPool());
+            b.writeVarInt(c.gadgets().size());
+            for (java.util.Map.Entry<String, Integer> g : c.gadgets().entrySet()) {
+                b.writeUtf(g.getKey());
+                b.writeVarInt(g.getValue());
+            }
         }
     }
 
@@ -37,7 +45,15 @@ public record OptionsPacket(List<ClassDefinition> classes) {
                 primaries.add(b.readUtf());
             }
             String sec = b.readUtf();
-            list.add(new ClassDefinition(id, primaries, sec.isEmpty() ? null : sec));
+            int armor = b.readVarInt();
+            int medkits = b.readVarInt();
+            int botPool = b.readVarInt();
+            int ng = b.readVarInt();
+            java.util.Map<String, Integer> gadgets = new java.util.LinkedHashMap<>();
+            for (int j = 0; j < ng; j++) {
+                gadgets.put(b.readUtf(), b.readVarInt());
+            }
+            list.add(new ClassDefinition(id, primaries, sec.isEmpty() ? null : sec, armor, medkits, gadgets, botPool));
         }
         return new OptionsPacket(list);
     }

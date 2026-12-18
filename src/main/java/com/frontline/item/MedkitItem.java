@@ -1,5 +1,8 @@
 package com.frontline.item;
 
+import com.frontline.game.GameManager;
+import com.frontline.game.GameSession;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -56,6 +59,10 @@ public class MedkitItem extends Item {
         }
         if (!player.level().isClientSide) {
             target.heal(HEAL_AMOUNT);
+            GameSession session = GameManager.current();
+            if (session != null && player instanceof ServerPlayer sp) {
+                session.onHealedAlly(sp, target);
+            }
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }

@@ -2,12 +2,12 @@ package com.frontline.client;
 
 import com.frontline.client.screen.ResultsScreen;
 import com.frontline.network.HitMarkerPacket;
-import com.frontline.persistence.CareerData;
 import com.frontline.network.HudPacket;
 import com.frontline.network.KillFeedPacket;
 import com.frontline.network.OptionsPacket;
 import com.frontline.network.PongPacket;
 import com.frontline.network.ResultsPacket;
+import com.frontline.persistence.CareerData;
 import net.minecraft.client.Minecraft;
 
 public final class ClientPacketHandler {
@@ -41,9 +41,8 @@ public final class ClientPacketHandler {
 
     public static void handleResults(ResultsPacket p) {
         ClientState.pendingResults = p;
-        boolean attackersWon = p.outcome() == 0;
         CareerData career = CareerStore.load();
-        career.recordMatch(attackersWon == (p.team() == 0), p.kills(), p.deaths(), p.assists());
+        career.recordMatch(p.result() == 0, p.kills(), p.deaths(), p.assists());
         CareerStore.save(career);
         Minecraft.getInstance().setScreen(new ResultsScreen(p));
     }

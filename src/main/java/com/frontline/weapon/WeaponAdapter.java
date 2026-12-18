@@ -31,5 +31,11 @@ public interface WeaponAdapter {
 
     int ammoInMagazine(LivingEntity entity);
 
-    void giveLoadout(Player player, ResourceLocation primary, ResourceLocation secondary);
+    /** Gives primary (with the requested attachments that this gun accepts), secondary and ammo. */
+    void giveLoadout(Player player, ResourceLocation primary, ResourceLocation secondary, List<String> attachments);
+
+    /** The weapon id if the stack is a gun. */
+    Optional<ResourceLocation> gunIdOf(ItemStack stack);
+
+    boolean holdsGun(LivingEntity entity);
 }

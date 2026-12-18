@@ -2,7 +2,9 @@ package com.frontline.event;
 
 import com.frontline.FrontLineMod;
 import com.frontline.command.FLCommands;
-import com.frontline.game.FrontlineGame;
+import com.frontline.game.GameManager;
+import com.frontline.game.GameSession;
+import com.frontline.game.MatchSession;
 import com.frontline.game.PendingDeploy;
 import com.frontline.loadout.ClassRegistry;
 import com.frontline.network.FLNetwork;
@@ -23,7 +25,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.server.ServerLifecycleHooks;
 
-/** Server-side Forge events that drive the Frontline match. */
+/** Server-side Forge events that drive the running match (whatever the mode). */
 @Mod.EventBusSubscriber(modid = FrontLineMod.MOD_ID)
 public final class GameEvents {
     private GameEvents() {}
@@ -33,7 +35,7 @@ public final class GameEvents {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
-        FrontlineGame game = FrontlineGame.get();
+        GameSession game = GameManager.current();
         if (game != null) {
             game.tick();
         }
@@ -50,8 +52,7 @@ public final class GameEvents {
             return;
         }
         ServerPlayer player = server.getPlayerList().getPlayers().get(0);
-        String error = FrontlineGame.start(player, PendingDeploy.team(), PendingDeploy.classId(),
-                PendingDeploy.primaryId(), PendingDeploy.teamSize(), PendingDeploy.difficulty(), PendingDeploy.faction());
+        String error = GameManager.start(player, PendingDeploy.params());
         PendingDeploy.clear();
         if (error != null) {
             player.sendSystemMessage(Component.literal("[FL] " + error));
@@ -63,19 +64,8 @@ public final class GameEvents {
         if (event.getEntity().level().isClientSide) {
             return;
         }
-        FrontlineGame game = FrontlineGame.get();
+        GameSession game = GameManager.current();
         if (game != null && game.onDeath(event.getEntity(), event.getSource())) {
-            event.setCanceled(true);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onAttack(LivingAttackEvent event) {
-        if (event.getEntity().level().isClientSide) {
-            return;
-        }
-        FrontlineGame game = FrontlineGame.get();
-        if (game != null && game.shouldBlockDamage(event.getEntity(), event.getSource())) {
             event.setCanceled(true);
         }
     }
@@ -85,26 +75,46 @@ public final class GameEvents {
         if (event.getEntity().level().isClientSide) {
             return;
         }
-        FrontlineGame game = FrontlineGame.get();
+        GameSession game = GameManager.current();
         if (game != null) {
             event.setAmount(game.onHurt(event.getEntity(), event.getSource(), event.getAmount()));
         }
     }
 
     @SubscribeEvent
+    public static void onAttack(LivingAttackEvent event) {
+        if (event.getEntity().level().isClientSide) {
+            return;
+        }
+        GameSession game = GameManager.current();
+        if (game != null && game.shouldBlockDamage(event.getEntity(), event.getSource())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer sp && Weapons.isAvailable()) {
+        if (!(event.getEntity() instanceof ServerPlayer sp)) {
+            return;
+        }
+        if (Weapons.isAvailable()) {
             ClassRegistry.load(Weapons.get());
             FLNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new OptionsPacket(ClassRegistry.all()));
-            if (PendingDeploy.isActive()) {
-                PendingDeploy.arm(sp.server.getTickCount() + 80L);
-            }
+        }
+        if (PendingDeploy.isActive()) {
+            PendingDeploy.arm(sp.server.getTickCount() + 80L);
+        }
+        GameSession game = GameManager.current();
+        if (game != null) {
+            game.onLogin(sp);                               // takes over a BOT slot, or reclaims the old one
+        } else {
+            MatchSession.restoreAbandoned(sp);              // left mid-match earlier: get the old inventory back
         }
     }
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        FrontlineGame game = FrontlineGame.get();
+        GameSession game = GameManager.current();
         if (game != null) {
             game.onLogout(event.getEntity().getUUID());
         }
@@ -112,7 +122,7 @@ public final class GameEvents {
 
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
-        FrontlineGame.shutdown();
+        GameManager.shutdown();
     }
 
     @SubscribeEvent

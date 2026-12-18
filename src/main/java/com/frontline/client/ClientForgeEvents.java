@@ -1,7 +1,7 @@
 package com.frontline.client;
 
 import com.frontline.FrontLineMod;
-import com.frontline.client.screen.DeployScreen;
+import com.frontline.client.screen.ModeSelectScreen;
 import com.frontline.client.screen.FlPauseScreen;
 import com.frontline.client.screen.FlTitleScreen;
 import com.frontline.client.screen.TestScreen;
@@ -35,7 +35,7 @@ public final class ClientForgeEvents {
         }
         while (ClientModEvents.OPEN_DEPLOY.consumeClick()) {
             if (mc.player != null && mc.screen == null) {
-                mc.setScreen(new DeployScreen());
+                mc.setScreen(new ModeSelectScreen(null));
             }
         }
         while (ClientModEvents.PING_CONTEXT.consumeClick()) {

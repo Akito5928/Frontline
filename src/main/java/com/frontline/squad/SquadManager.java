@@ -11,16 +11,16 @@ public final class SquadManager {
 
     public static final class Squad {
         private final int id;
-        private final Team team;
+        private final int teamId;
         private final List<String> members = new ArrayList<>();
 
-        private Squad(int id, Team team) {
+        private Squad(int id, int teamId) {
             this.id = id;
-            this.team = team;
+            this.teamId = teamId;
         }
 
         public int id() { return id; }
-        public Team team() { return team; }
+        public int teamId() { return teamId; }
         public List<String> members() { return List.copyOf(members); }
         public String leader() { return members.isEmpty() ? null : members.get(0); }
     }
@@ -30,11 +30,16 @@ public final class SquadManager {
 
     /** Adds a member to the first squad of the team with room, or opens a new one. Returns the squad. */
     public Squad assign(Team team, String memberId) {
+        return assign(team.ordinal(), memberId);
+    }
+
+    /** Any number of teams (Standoff, Battle Royale). */
+    public Squad assign(int team, String memberId) {
         if (squadOf(memberId) != null) {
             throw new IllegalArgumentException("already in a squad: " + memberId);
         }
         for (Squad s : squads) {
-            if (s.team == team && s.members.size() < MAX_SIZE) {
+            if (s.teamId == team && s.members.size() < MAX_SIZE) {
                 s.members.add(memberId);
                 return s;
             }

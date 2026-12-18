@@ -3,10 +3,9 @@ package com.frontline.client;
 import com.frontline.FrontLineMod;
 import com.frontline.client.screen.FlTitleScreen;
 import com.frontline.game.PendingDeploy;
-import com.frontline.loadout.ClassDefinition;
+import com.frontline.game.StartParams;
 import com.frontline.network.FLNetwork;
 import com.frontline.network.StartRequestPacket;
-import com.frontline.team.Team;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -29,24 +28,18 @@ public final class MenuActions {
     /** DEPLOY from the briefing screen. */
     public static void deploy(Minecraft mc, Screen from) {
         ClientState.launchError = "";
-        ClassDefinition cls = ClientState.currentClass();
-        if (cls == null || cls.primaries().isEmpty()) {
+        StartParams params = ClientState.startParams();
+        if (params.mode() != StartParams.BATTLE_ROYALE && (params.classId().isEmpty() || params.primaryId().isEmpty())) {
             ClientState.launchError = "No class data available.";
             return;
         }
-        String primary = cls.primaries().get(Math.floorMod(ClientState.primaryIdx, cls.primaries().size()));
-        int size = ClientState.SIZES[ClientState.sizeIdx % ClientState.SIZES.length];
-        String difficulty = ClientState.DIFFICULTIES[ClientState.difficultyIdx % 3];
-        Team team = ClientState.team == 0 ? Team.ATTACKERS : Team.DEFENDERS;
-
         if (mc.level != null && mc.player != null) {
             // Already in a world (e.g. a dedicated server): ask the server to start the match.
-            FLNetwork.CHANNEL.sendToServer(new StartRequestPacket((byte) ClientState.team, cls.id(), primary,
-                    (byte) size, (byte) (ClientState.difficultyIdx % 3), (byte) ClientState.factionIdx));
+            FLNetwork.CHANNEL.sendToServer(new StartRequestPacket(params));
             mc.setScreen(null);
             return;
         }
-        PendingDeploy.set(team, cls.id(), primary, size, difficulty, ClientState.factionIdx);
+        PendingDeploy.set(params);
         try {
             launchWorld(mc, from);
         } catch (RuntimeException e) {

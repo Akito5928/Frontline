@@ -96,6 +96,16 @@ public final class SafeZone {
     }
 
     public Stage stage() { return stage; }
+
+    /** Ticks left in the current stage (waiting before the shrink, or shrinking). 0 when the zone is final. */
+    public int stageTicksRemaining() {
+        if (stage == Stage.DONE) {
+            return 0;
+        }
+        ZonePhase p = phases.get(Math.min(phaseIndex, phases.size() - 1));
+        int total = stage == Stage.WAITING ? p.waitTicks() : p.shrinkTicks();
+        return Math.max(0, total - stageTicks);
+    }
     public double centerX() { return cx; }
     public double centerZ() { return cz; }
     public double radius() { return radius; }
